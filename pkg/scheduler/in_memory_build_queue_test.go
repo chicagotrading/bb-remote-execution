@@ -2691,7 +2691,7 @@ func TestInMemoryBuildQueuePreferBeingIdle(t *testing.T) {
 	// PreferBeingIdle is set, the call will return immediately,
 	// explicitly forcing the worker to the idle state. This allows
 	// workers to terminate gracefully.
-	initialSizeClassLearner.EXPECT().Succeeded(10*time.Second, []uint32{0})
+	initialSizeClassLearner.EXPECT().Succeeded(10*time.Second, int64(0), []uint32{0})
 	clock.EXPECT().Now().Return(time.Unix(1003, 0)).Times(3)
 	response, err = buildQueue.Synchronize(ctx, &remoteworker.SynchronizeRequest{
 		WorkerId: map[string]string{
@@ -2950,7 +2950,7 @@ func TestInMemoryBuildQueueMultipleSizeClasses(t *testing.T) {
 	// should be sent back to the client that the operation has
 	// moved back to the QUEUED stage.
 	initialSizeClassLearner2 := mock.NewMockLearner(ctrl)
-	initialSizeClassLearner1.EXPECT().Failed(false).
+	initialSizeClassLearner1.EXPECT().Failed(false, int32(137)).
 		Return(2*time.Minute, 5*time.Minute, initialSizeClassLearner2)
 	timer2.EXPECT().Stop().Return(true)
 	clock.EXPECT().Now().Return(time.Unix(1005, 0)).Times(2)
@@ -3072,7 +3072,7 @@ func TestInMemoryBuildQueueMultipleSizeClasses(t *testing.T) {
 	// cause the executing time on the largest size class to be
 	// provided to the learner, and completion to be reported to the
 	// client.
-	initialSizeClassLearner2.EXPECT().Succeeded(3*time.Second, []uint32{3, 8})
+	initialSizeClassLearner2.EXPECT().Succeeded(3*time.Second, int64(0), []uint32{3, 8})
 	clock.EXPECT().Now().Return(time.Unix(1019, 0)).Times(3)
 	timer4.EXPECT().Stop().Return(true)
 	response, err = buildQueue.Synchronize(ctx, &remoteworker.SynchronizeRequest{
@@ -3307,7 +3307,7 @@ func TestInMemoryBuildQueueBackgroundRun(t *testing.T) {
 	// blocked on that, this should be done as part of a separate
 	// task.
 	initialSizeClassLearner2 := mock.NewMockLearner(ctrl)
-	initialSizeClassLearner1.EXPECT().Succeeded(3*time.Second, []uint32{3, 8}).
+	initialSizeClassLearner1.EXPECT().Succeeded(3*time.Second, int64(0), []uint32{3, 8}).
 		Return(0, 30*time.Second, time.Minute, initialSizeClassLearner2)
 	uuidGenerator.EXPECT().Call().Return(uuid.Parse("30326ed7-101a-4bf2-93eb-fcb6e7672415"))
 	timer2.EXPECT().Stop().Return(true)
@@ -3422,7 +3422,7 @@ func TestInMemoryBuildQueueBackgroundRun(t *testing.T) {
 
 	// Let the action succeed on the smaller size class. This should
 	// cause the initial size class learner to be finalized.
-	initialSizeClassLearner2.EXPECT().Succeeded(3*time.Second, []uint32{3, 8})
+	initialSizeClassLearner2.EXPECT().Succeeded(3*time.Second, int64(0), []uint32{3, 8})
 	clock.EXPECT().Now().Return(time.Unix(1019, 0))
 	response, err = buildQueue.Synchronize(ctx, &remoteworker.SynchronizeRequest{
 		WorkerId: map[string]string{
@@ -3612,7 +3612,7 @@ func TestInMemoryBuildQueueIdleSynchronizingWorkers(t *testing.T) {
 	// Let the worker complete the operation. This should wake up
 	// the client.
 	mockClock.EXPECT().Now().Return(time.Unix(1002, 0)).Times(3)
-	initialSizeClassLearner1.EXPECT().Succeeded(time.Duration(0), []uint32{0})
+	initialSizeClassLearner1.EXPECT().Succeeded(time.Duration(0), int64(0), []uint32{0})
 	timer2.EXPECT().Stop()
 	timer3 := mock.NewMockTimer(ctrl)
 	wait3 := make(chan struct{}, 1)
@@ -3771,7 +3771,7 @@ func TestInMemoryBuildQueueIdleSynchronizingWorkers(t *testing.T) {
 
 	// Let the second worker complete the operation.
 	mockClock.EXPECT().Now().Return(time.Unix(1006, 0)).Times(3)
-	initialSizeClassLearner2.EXPECT().Succeeded(time.Duration(0), []uint32{0})
+	initialSizeClassLearner2.EXPECT().Succeeded(time.Duration(0), int64(0), []uint32{0})
 	timer5.EXPECT().Stop()
 	timer6 := mock.NewMockTimer(ctrl)
 	wait7 := make(chan struct{}, 1)
@@ -4066,7 +4066,7 @@ func TestInMemoryBuildQueueWorkerInvocationStickinessLimit(t *testing.T) {
 
 		// Finishing execution should cause the client to
 		// receive a COMPLETED message.
-		streamHandles[operationIndex].initialSizeClassLearner.EXPECT().Succeeded(time.Duration(0), []uint32{0})
+		streamHandles[operationIndex].initialSizeClassLearner.EXPECT().Succeeded(time.Duration(0), int64(0), []uint32{0})
 		clock.EXPECT().Now().Return(time.Unix(1021+int64(i)*2, 0)).Times(3)
 		timer.EXPECT().Stop()
 		response, err = buildQueue.Synchronize(ctx, &remoteworker.SynchronizeRequest{
@@ -4393,7 +4393,7 @@ func TestInMemoryBuildQueueNestedInvocationsSynchronization(t *testing.T) {
 			Metadata: metadata,
 		})
 
-		initialSizeClassLearner.EXPECT().Succeeded(time.Duration(0), []uint32{0})
+		initialSizeClassLearner.EXPECT().Succeeded(time.Duration(0), int64(0), []uint32{0})
 		mockClock.EXPECT().Now().Return(time.Unix(1010+int64(i), 2)).Times(3)
 		timer2.EXPECT().Stop()
 		response, err = buildQueue.Synchronize(ctx, &remoteworker.SynchronizeRequest{

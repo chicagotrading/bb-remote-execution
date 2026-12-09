@@ -146,7 +146,7 @@ func TestFeedbackDrivenAnalyzer(t *testing.T) {
 		// the execution time to be recorded.
 		handle.EXPECT().Release(true)
 
-		_, _, _, learner2 := learner1.Succeeded(time.Minute, []uint32{1, 2, 4, 8})
+		_, _, _, learner2 := learner1.Succeeded(time.Minute, 0, []uint32{1, 2, 4, 8})
 		require.Nil(t, learner2)
 		testutil.RequireEqualProto(t, &iscc.PreviousExecutionStats{
 			SizeClasses: map[uint32]*iscc.PerSizeClassStats{
@@ -202,7 +202,7 @@ func TestFeedbackDrivenAnalyzer(t *testing.T) {
 		// Let execution fail on size class 1. Because this is
 		// not the largest size class, a new learner for size
 		// class 8 is returned.
-		expectedDuration2, timeout2, learner2 := learner1.Failed(false)
+		expectedDuration2, timeout2, learner2 := learner1.Failed(false, 0)
 		require.NotNil(t, learner2)
 		require.Equal(t, 10*time.Second, expectedDuration2)
 		require.Equal(t, 30*time.Minute, timeout2)
@@ -211,7 +211,7 @@ func TestFeedbackDrivenAnalyzer(t *testing.T) {
 		// result of both executions to be stored.
 		handle.EXPECT().Release(true)
 
-		_, _, _, learner3 := learner2.Succeeded(12*time.Second, []uint32{1, 2, 4, 8})
+		_, _, _, learner3 := learner2.Succeeded(12*time.Second, 0, []uint32{1, 2, 4, 8})
 		require.Nil(t, learner3)
 		testutil.RequireEqualProto(t, &iscc.PreviousExecutionStats{
 			SizeClasses: map[uint32]*iscc.PerSizeClassStats{
@@ -327,7 +327,7 @@ func TestFeedbackDrivenAnalyzer(t *testing.T) {
 			},
 		)
 
-		sizeClassIndex2, expectedDuration2, timeout2, learner2 := learner1.Succeeded(42*time.Second, []uint32{1, 2, 4, 8})
+		sizeClassIndex2, expectedDuration2, timeout2, learner2 := learner1.Succeeded(42*time.Second, 0, []uint32{1, 2, 4, 8})
 		require.NotNil(t, learner2)
 		require.Equal(t, 0, sizeClassIndex2)
 		require.Equal(t, 80*time.Second, expectedDuration2)
@@ -337,7 +337,7 @@ func TestFeedbackDrivenAnalyzer(t *testing.T) {
 		// both outcomes are stored.
 		handle.EXPECT().Release(true)
 
-		_, _, _, learner3 := learner2.Succeeded(72*time.Second, []uint32{1, 2, 4, 8})
+		_, _, _, learner3 := learner2.Succeeded(72*time.Second, 0, []uint32{1, 2, 4, 8})
 		require.Nil(t, learner3)
 		testutil.RequireEqualProto(t, &iscc.PreviousExecutionStats{
 			SizeClasses: map[uint32]*iscc.PerSizeClassStats{

@@ -171,6 +171,63 @@ message InitialSizeClassAnalyzerConfiguration {
   // making it possible to view these statistics by visiting the page of
   // an action.
   InitialSizeClassFeedbackDrivenAnalyzerConfiguration feedback_driven = 3;
+
+  // When set, select size classes based on the peak resident set size
+  // (RSS) of previous executions, persisted in the Initial Size Class
+  // Cache (ISCC). Mutually exclusive with 'feedback_driven'.
+  InitialSizeClassMemoryDrivenAnalyzerConfiguration memory_driven = 4;
+}
+
+message InitialSizeClassMemoryDrivenAnalyzerConfiguration {
+  // Actions that are not seen before, or for which no RSS was recorded,
+  // run on the smallest size class. Afterwards, actions run on the
+  // smallest size class whose memory budget is at least the largest
+  // RSS in the history, multiplied by 'resident_set_size_multiplier'.
+  // If no size class fits, the largest size class is used.
+  //
+  // Upon a failure on a smaller size class that is likely caused by a
+  // lack of resources (see 'minimum_escalation_exit_code'), the action
+  // is retried on the largest size class, and future invocations run
+  // on the largest size class for 'failure_cache_duration'. Other
+  // failures are reported to the client without retrying.
+  //
+  // The RSS is the peak of the largest single process of the action,
+  // as reported by the worker. It underestimates the memory usage of
+  // actions that run many processes concurrently.
+
+  // Memory budget in bytes per size class. Size classes that are not
+  // listed are only used as the largest size class.
+  map<uint32, int64> size_class_memory_budget_bytes = 1;
+
+  // Multiplier applied to the observed RSS before comparing it against
+  // memory budgets, to leave headroom for variance between runs.
+  //
+  // Recommended value: 1.25
+  double resident_set_size_multiplier = 2;
+
+  // The number of action outcomes to store per size class. The largest
+  // RSS among them is used.
+  //
+  // Recommended value: 32
+  int32 history_size = 3;
+
+  // How long to keep running actions on the largest size class after
+  // they failed in a way that is likely caused by a lack of resources.
+  //
+  // Recommended value: 604800s (7 days)
+  google.protobuf.Duration failure_cache_duration = 4;
+
+  // Failures on smaller size classes are retried on the largest size
+  // class if the action timed out, did not run to completion, or exited
+  // with an exit code of at least this value (e.g., 137 for SIGKILL
+  // sent by the OOM killer). Other failures (e.g., compilation errors
+  // or failing tests) are reported to the client immediately.
+  //
+  // Note that some compiler drivers exit with a small exit code when
+  // a child process is killed. Set this to 1 to retry all failures.
+  //
+  // Recommended value: 128
+  int32 minimum_escalation_exit_code = 5;
 }
 
 message InitialSizeClassFeedbackDrivenAnalyzerConfiguration {

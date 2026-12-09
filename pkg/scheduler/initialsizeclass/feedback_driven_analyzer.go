@@ -228,18 +228,19 @@ type smallerForegroundLearner struct {
 	largestTimeout   time.Duration
 }
 
-func (l *smallerForegroundLearner) Succeeded(duration time.Duration, sizeClasses []uint32) (int, time.Duration, time.Duration, Learner) {
+func (l *smallerForegroundLearner) Succeeded(duration time.Duration, maximumResidentSetSize int64, sizeClasses []uint32) (int, time.Duration, time.Duration, Learner) {
 	l.addPreviousExecution(l.smallerSizeClass, &iscc.PreviousExecution{
 		Outcome: &iscc.PreviousExecution_Succeeded{
 			Succeeded: durationpb.New(duration),
 		},
+		MaximumResidentSetSize: maximumResidentSetSize,
 	})
 	l.handle.Release(true)
 	l.handle = nil
 	return 0, 0, 0, nil
 }
 
-func (l *smallerForegroundLearner) Failed(timedOut bool) (time.Duration, time.Duration, Learner) {
+func (l *smallerForegroundLearner) Failed(timedOut bool, exitCode int32) (time.Duration, time.Duration, Learner) {
 	// Retry execution on the largest size class. Store the outcome
 	// of this invocation, so that we can write it into the ISCC in
 	// case the action does succeed on the largest size class.
@@ -277,19 +278,20 @@ type largestForegroundLearner struct {
 	largestSizeClass uint32
 }
 
-func (l *largestForegroundLearner) Succeeded(duration time.Duration, sizeClasses []uint32) (int, time.Duration, time.Duration, Learner) {
+func (l *largestForegroundLearner) Succeeded(duration time.Duration, maximumResidentSetSize int64, sizeClasses []uint32) (int, time.Duration, time.Duration, Learner) {
 	l.addPreviousExecution(l.smallerSizeClass, &l.smallerExecution)
 	l.addPreviousExecution(l.largestSizeClass, &iscc.PreviousExecution{
 		Outcome: &iscc.PreviousExecution_Succeeded{
 			Succeeded: durationpb.New(duration),
 		},
+		MaximumResidentSetSize: maximumResidentSetSize,
 	})
 	l.handle.Release(true)
 	l.handle = nil
 	return 0, 0, 0, nil
 }
 
-func (l *largestForegroundLearner) Failed(timedOut bool) (time.Duration, time.Duration, Learner) {
+func (l *largestForegroundLearner) Failed(timedOut bool, exitCode int32) (time.Duration, time.Duration, Learner) {
 	l.updateLastSeenFailure()
 	l.handle.Release(true)
 	l.handle = nil
@@ -308,11 +310,12 @@ type largestBackgroundLearner struct {
 	smallerSizeClass uint32
 }
 
-func (l *largestBackgroundLearner) Succeeded(duration time.Duration, sizeClasses []uint32) (int, time.Duration, time.Duration, Learner) {
+func (l *largestBackgroundLearner) Succeeded(duration time.Duration, maximumResidentSetSize int64, sizeClasses []uint32) (int, time.Duration, time.Duration, Learner) {
 	l.addPreviousExecution(l.largestSizeClass, &iscc.PreviousExecution{
 		Outcome: &iscc.PreviousExecution_Succeeded{
 			Succeeded: durationpb.New(duration),
 		},
+		MaximumResidentSetSize: maximumResidentSetSize,
 	})
 	for i, sizeClass := range sizeClasses {
 		if sizeClass == l.smallerSizeClass {
@@ -348,7 +351,7 @@ func (l *largestBackgroundLearner) Succeeded(duration time.Duration, sizeClasses
 	return 0, 0, 0, nil
 }
 
-func (l *largestBackgroundLearner) Failed(timedOut bool) (time.Duration, time.Duration, Learner) {
+func (l *largestBackgroundLearner) Failed(timedOut bool, exitCode int32) (time.Duration, time.Duration, Learner) {
 	l.updateLastSeenFailure()
 	l.handle.Release(true)
 	l.handle = nil
@@ -373,7 +376,7 @@ func (l *smallerBackgroundLearner) Abandoned() {
 	l.handle = nil
 }
 
-func (l *smallerBackgroundLearner) Failed(timedOut bool) (time.Duration, time.Duration, Learner) {
+func (l *smallerBackgroundLearner) Failed(timedOut bool, exitCode int32) (time.Duration, time.Duration, Learner) {
 	if timedOut {
 		l.addPreviousExecution(l.smallerSizeClass, &iscc.PreviousExecution{
 			Outcome: &iscc.PreviousExecution_TimedOut{
@@ -392,11 +395,12 @@ func (l *smallerBackgroundLearner) Failed(timedOut bool) (time.Duration, time.Du
 	return 0, 0, nil
 }
 
-func (l *smallerBackgroundLearner) Succeeded(duration time.Duration, sizeClasses []uint32) (int, time.Duration, time.Duration, Learner) {
+func (l *smallerBackgroundLearner) Succeeded(duration time.Duration, maximumResidentSetSize int64, sizeClasses []uint32) (int, time.Duration, time.Duration, Learner) {
 	l.addPreviousExecution(l.smallerSizeClass, &iscc.PreviousExecution{
 		Outcome: &iscc.PreviousExecution_Succeeded{
 			Succeeded: durationpb.New(duration),
 		},
+		MaximumResidentSetSize: maximumResidentSetSize,
 	})
 	l.handle.Release(true)
 	l.handle = nil
@@ -413,18 +417,19 @@ type largestLearner struct {
 	largestSizeClass uint32
 }
 
-func (l *largestLearner) Succeeded(duration time.Duration, sizeClasses []uint32) (int, time.Duration, time.Duration, Learner) {
+func (l *largestLearner) Succeeded(duration time.Duration, maximumResidentSetSize int64, sizeClasses []uint32) (int, time.Duration, time.Duration, Learner) {
 	l.addPreviousExecution(l.largestSizeClass, &iscc.PreviousExecution{
 		Outcome: &iscc.PreviousExecution_Succeeded{
 			Succeeded: durationpb.New(duration),
 		},
+		MaximumResidentSetSize: maximumResidentSetSize,
 	})
 	l.handle.Release(true)
 	l.handle = nil
 	return 0, 0, 0, nil
 }
 
-func (l *largestLearner) Failed(timedOut bool) (time.Duration, time.Duration, Learner) {
+func (l *largestLearner) Failed(timedOut bool, exitCode int32) (time.Duration, time.Duration, Learner) {
 	l.updateLastSeenFailure()
 	l.handle.Release(true)
 	l.handle = nil

@@ -55,7 +55,7 @@ func TestFallbackAnalyzer(t *testing.T) {
 		require.Equal(t, 300*time.Second, expectedDuration1)
 		require.Equal(t, 300*time.Second, timeout1)
 
-		_, _, learner2 := learner1.Failed(true)
+		_, _, learner2 := learner1.Failed(true, 0)
 		require.Nil(t, learner2)
 	})
 
@@ -71,12 +71,12 @@ func TestFallbackAnalyzer(t *testing.T) {
 		require.Equal(t, 300*time.Second, expectedDuration1)
 		require.Equal(t, 300*time.Second, timeout1)
 
-		expectedDuration2, timeout2, learner2 := learner1.Failed(true)
+		expectedDuration2, timeout2, learner2 := learner1.Failed(true, 0)
 		require.NotNil(t, learner2)
 		require.Equal(t, 300*time.Second, expectedDuration2)
 		require.Equal(t, 300*time.Second, timeout2)
 
-		_, _, learner3 := learner2.Failed(false)
+		_, _, learner3 := learner2.Failed(false, 0)
 		require.Nil(t, learner3)
 	})
 
@@ -94,7 +94,7 @@ func TestFallbackAnalyzer(t *testing.T) {
 		require.Equal(t, 300*time.Second, expectedDuration1)
 		require.Equal(t, 300*time.Second, timeout1)
 
-		_, _, _, learner2 := learner1.Succeeded(100*time.Second, []uint32{1, 2, 4, 8})
+		_, _, _, learner2 := learner1.Succeeded(100*time.Second, 0, []uint32{1, 2, 4, 8})
 		require.Nil(t, learner2)
 	})
 }

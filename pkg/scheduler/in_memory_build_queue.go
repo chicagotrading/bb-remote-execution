@@ -16,6 +16,7 @@ import (
 	re_builder "github.com/buildbarn/bb-remote-execution/pkg/builder"
 	"github.com/buildbarn/bb-remote-execution/pkg/proto/buildqueuestate"
 	"github.com/buildbarn/bb-remote-execution/pkg/proto/remoteworker"
+	"github.com/buildbarn/bb-remote-execution/pkg/proto/resourceusage"
 	"github.com/buildbarn/bb-remote-execution/pkg/scheduler/initialsizeclass"
 	scheduler_invocation "github.com/buildbarn/bb-remote-execution/pkg/scheduler/invocation"
 	"github.com/buildbarn/bb-remote-execution/pkg/scheduler/platform"
@@ -2554,6 +2555,7 @@ func (t *task) complete(bq *InMemoryBuildQueue, executeResponse *remoteexecution
 		executionMetadata := actionResult.GetExecutionMetadata()
 		backgroundSizeClassIndex, backgroundExpectedDuration, backgroundTimeout, backgroundInitialSizeClassLearner := t.initialSizeClassLearner.Succeeded(
 			executionMetadata.GetVirtualExecutionDuration().AsDuration(),
+			getMaximumResidentSetSize(executionMetadata),
 			pq.sizeClasses,
 		)
 		t.initialSizeClassLearner = nil
@@ -2594,7 +2596,11 @@ func (t *task) complete(bq *InMemoryBuildQueue, executeResponse *remoteexecution
 	} else if completedByWorker {
 		// The worker communicated that the task failed. Attempt
 		// to run it on another size class.
-		expectedDuration, timeout, t.initialSizeClassLearner = t.initialSizeClassLearner.Failed(code == codes.DeadlineExceeded)
+		var exitCode int32
+		if code == codes.OK {
+			exitCode = actionResult.GetExitCode()
+		}
+		expectedDuration, timeout, t.initialSizeClassLearner = t.initialSizeClassLearner.Failed(code == codes.DeadlineExceeded, exitCode)
 	} else {
 		// The task was completed, but this was not done by the
 		// worker. Treat is as a regular failure.
@@ -3274,4 +3280,16 @@ func (q *cleanupQueue) getTimestamp(key cleanupKey) *timestamppb.Timestamp {
 		return nil
 	}
 	return timestamppb.New(q.heap[key-1].timestamp)
+}
+
+// getMaximumResidentSetSize extracts the peak RSS reported by the
+// worker, or zero if absent.
+func getMaximumResidentSetSize(executionMetadata *remoteexecution.ExecutedActionMetadata) int64 {
+	for _, auxiliaryMetadata := range executionMetadata.GetAuxiliaryMetadata() {
+		var posixResourceUsage resourceusage.POSIXResourceUsage
+		if auxiliaryMetadata.UnmarshalTo(&posixResourceUsage) == nil {
+			return posixResourceUsage.MaximumResidentSetSize
+		}
+	}
+	return 0
 }

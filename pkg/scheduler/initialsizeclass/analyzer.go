@@ -49,7 +49,8 @@ type Selector interface {
 // scheduler to this object may allow the Analyzer and Selector to make
 // more accurate predictions in the future.
 type Learner interface {
-	// The action completed successfully. The execution time is
+	// The action completed successfully. The execution time and
+	// the peak resident set size in bytes (zero if unknown) are
 	// provided.
 	//
 	// If this method returns a nil Learner, the scheduler can
@@ -59,15 +60,17 @@ type Learner interface {
 	// valid for the scheduler to already communicate completion to
 	// the client. The scheduler may limit the amount of work it's
 	// willing to run in the background.
-	Succeeded(duration time.Duration, sizeClasses []uint32) (sizeClass int, expectedDuration, timeout time.Duration, learner Learner)
+	Succeeded(duration time.Duration, maximumResidentSetSize int64, sizeClasses []uint32) (sizeClass int, expectedDuration, timeout time.Duration, learner Learner)
 
-	// The action completed with a failure.
+	// The action completed with a failure. exitCode is the exit
+	// code of the action, or zero if the action did not run to
+	// completion (e.g., because the worker returned an error).
 	//
 	// If this method returns a nil Learner, the execution failure
 	// is definitive and should be propagated to the client. If this
 	// method returns a new Learner, execution must be retried on
 	// the largest size class, using the timeout that is returned.
-	Failed(timedOut bool) (expectedDuration, timeout time.Duration, learner Learner)
+	Failed(timedOut bool, exitCode int32) (expectedDuration, timeout time.Duration, learner Learner)
 
 	// Clients have abandoned the action, meaning that execution of
 	// the action was terminated. Nothing may be learned from this

@@ -483,6 +483,7 @@ type InitialSizeClassAnalyzerConfiguration struct {
 	DefaultExecutionTimeout *durationpb.Duration                                 `protobuf:"bytes,1,opt,name=default_execution_timeout,json=defaultExecutionTimeout,proto3" json:"default_execution_timeout,omitempty"`
 	MaximumExecutionTimeout *durationpb.Duration                                 `protobuf:"bytes,2,opt,name=maximum_execution_timeout,json=maximumExecutionTimeout,proto3" json:"maximum_execution_timeout,omitempty"`
 	FeedbackDriven          *InitialSizeClassFeedbackDrivenAnalyzerConfiguration `protobuf:"bytes,3,opt,name=feedback_driven,json=feedbackDriven,proto3" json:"feedback_driven,omitempty"`
+	MemoryDriven            *InitialSizeClassMemoryDrivenAnalyzerConfiguration   `protobuf:"bytes,4,opt,name=memory_driven,json=memoryDriven,proto3" json:"memory_driven,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -538,6 +539,89 @@ func (x *InitialSizeClassAnalyzerConfiguration) GetFeedbackDriven() *InitialSize
 	return nil
 }
 
+func (x *InitialSizeClassAnalyzerConfiguration) GetMemoryDriven() *InitialSizeClassMemoryDrivenAnalyzerConfiguration {
+	if x != nil {
+		return x.MemoryDriven
+	}
+	return nil
+}
+
+type InitialSizeClassMemoryDrivenAnalyzerConfiguration struct {
+	state                      protoimpl.MessageState `protogen:"open.v1"`
+	SizeClassMemoryBudgetBytes map[uint32]int64       `protobuf:"bytes,1,rep,name=size_class_memory_budget_bytes,json=sizeClassMemoryBudgetBytes,proto3" json:"size_class_memory_budget_bytes,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	ResidentSetSizeMultiplier  float64                `protobuf:"fixed64,2,opt,name=resident_set_size_multiplier,json=residentSetSizeMultiplier,proto3" json:"resident_set_size_multiplier,omitempty"`
+	HistorySize                int32                  `protobuf:"varint,3,opt,name=history_size,json=historySize,proto3" json:"history_size,omitempty"`
+	FailureCacheDuration       *durationpb.Duration   `protobuf:"bytes,4,opt,name=failure_cache_duration,json=failureCacheDuration,proto3" json:"failure_cache_duration,omitempty"`
+	MinimumEscalationExitCode  int32                  `protobuf:"varint,5,opt,name=minimum_escalation_exit_code,json=minimumEscalationExitCode,proto3" json:"minimum_escalation_exit_code,omitempty"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *InitialSizeClassMemoryDrivenAnalyzerConfiguration) Reset() {
+	*x = InitialSizeClassMemoryDrivenAnalyzerConfiguration{}
+	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InitialSizeClassMemoryDrivenAnalyzerConfiguration) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InitialSizeClassMemoryDrivenAnalyzerConfiguration) ProtoMessage() {}
+
+func (x *InitialSizeClassMemoryDrivenAnalyzerConfiguration) ProtoReflect() protoreflect.Message {
+	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InitialSizeClassMemoryDrivenAnalyzerConfiguration.ProtoReflect.Descriptor instead.
+func (*InitialSizeClassMemoryDrivenAnalyzerConfiguration) Descriptor() ([]byte, []int) {
+	return file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *InitialSizeClassMemoryDrivenAnalyzerConfiguration) GetSizeClassMemoryBudgetBytes() map[uint32]int64 {
+	if x != nil {
+		return x.SizeClassMemoryBudgetBytes
+	}
+	return nil
+}
+
+func (x *InitialSizeClassMemoryDrivenAnalyzerConfiguration) GetResidentSetSizeMultiplier() float64 {
+	if x != nil {
+		return x.ResidentSetSizeMultiplier
+	}
+	return 0
+}
+
+func (x *InitialSizeClassMemoryDrivenAnalyzerConfiguration) GetHistorySize() int32 {
+	if x != nil {
+		return x.HistorySize
+	}
+	return 0
+}
+
+func (x *InitialSizeClassMemoryDrivenAnalyzerConfiguration) GetFailureCacheDuration() *durationpb.Duration {
+	if x != nil {
+		return x.FailureCacheDuration
+	}
+	return nil
+}
+
+func (x *InitialSizeClassMemoryDrivenAnalyzerConfiguration) GetMinimumEscalationExitCode() int32 {
+	if x != nil {
+		return x.MinimumEscalationExitCode
+	}
+	return 0
+}
+
 type InitialSizeClassFeedbackDrivenAnalyzerConfiguration struct {
 	state                protoimpl.MessageState                                   `protogen:"open.v1"`
 	FailureCacheDuration *durationpb.Duration                                     `protobuf:"bytes,1,opt,name=failure_cache_duration,json=failureCacheDuration,proto3" json:"failure_cache_duration,omitempty"`
@@ -549,7 +633,7 @@ type InitialSizeClassFeedbackDrivenAnalyzerConfiguration struct {
 
 func (x *InitialSizeClassFeedbackDrivenAnalyzerConfiguration) Reset() {
 	*x = InitialSizeClassFeedbackDrivenAnalyzerConfiguration{}
-	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[7]
+	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -561,7 +645,7 @@ func (x *InitialSizeClassFeedbackDrivenAnalyzerConfiguration) String() string {
 func (*InitialSizeClassFeedbackDrivenAnalyzerConfiguration) ProtoMessage() {}
 
 func (x *InitialSizeClassFeedbackDrivenAnalyzerConfiguration) ProtoReflect() protoreflect.Message {
-	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[7]
+	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -574,7 +658,7 @@ func (x *InitialSizeClassFeedbackDrivenAnalyzerConfiguration) ProtoReflect() pro
 
 // Deprecated: Use InitialSizeClassFeedbackDrivenAnalyzerConfiguration.ProtoReflect.Descriptor instead.
 func (*InitialSizeClassFeedbackDrivenAnalyzerConfiguration) Descriptor() ([]byte, []int) {
-	return file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_rawDescGZIP(), []int{7}
+	return file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *InitialSizeClassFeedbackDrivenAnalyzerConfiguration) GetFailureCacheDuration() *durationpb.Duration {
@@ -610,7 +694,7 @@ type InitialSizeClassPageRankStrategyCalculatorConfiguration struct {
 
 func (x *InitialSizeClassPageRankStrategyCalculatorConfiguration) Reset() {
 	*x = InitialSizeClassPageRankStrategyCalculatorConfiguration{}
-	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[8]
+	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -622,7 +706,7 @@ func (x *InitialSizeClassPageRankStrategyCalculatorConfiguration) String() strin
 func (*InitialSizeClassPageRankStrategyCalculatorConfiguration) ProtoMessage() {}
 
 func (x *InitialSizeClassPageRankStrategyCalculatorConfiguration) ProtoReflect() protoreflect.Message {
-	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[8]
+	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -635,7 +719,7 @@ func (x *InitialSizeClassPageRankStrategyCalculatorConfiguration) ProtoReflect()
 
 // Deprecated: Use InitialSizeClassPageRankStrategyCalculatorConfiguration.ProtoReflect.Descriptor instead.
 func (*InitialSizeClassPageRankStrategyCalculatorConfiguration) Descriptor() ([]byte, []int) {
-	return file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_rawDescGZIP(), []int{8}
+	return file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *InitialSizeClassPageRankStrategyCalculatorConfiguration) GetAcceptableExecutionTimeIncreaseExponent() float64 {
@@ -677,7 +761,7 @@ type DemultiplexingActionRouterConfiguration_Backend struct {
 
 func (x *DemultiplexingActionRouterConfiguration_Backend) Reset() {
 	*x = DemultiplexingActionRouterConfiguration_Backend{}
-	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[9]
+	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -689,7 +773,7 @@ func (x *DemultiplexingActionRouterConfiguration_Backend) String() string {
 func (*DemultiplexingActionRouterConfiguration_Backend) ProtoMessage() {}
 
 func (x *DemultiplexingActionRouterConfiguration_Backend) ProtoReflect() protoreflect.Message {
-	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[9]
+	mi := &file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -760,11 +844,21 @@ const file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_sche
 	"\x12tool_invocation_id\x18\x02 \x01(\v2\x16.google.protobuf.EmptyH\x00R\x10toolInvocationId\x12T\n" +
 	"\x19correlated_invocations_id\x18\x03 \x01(\v2\x16.google.protobuf.EmptyH\x00R\x17correlatedInvocationsId\x12Q\n" +
 	"\x17authentication_metadata\x18\x04 \x01(\v2\x16.google.protobuf.EmptyH\x00R\x16authenticationMetadataB\x06\n" +
-	"\x04kindJ\x04\b\x01\x10\x02\"\xd6\x02\n" +
+	"\x04kindJ\x04\b\x01\x10\x02\"\xd1\x03\n" +
 	"%InitialSizeClassAnalyzerConfiguration\x12U\n" +
 	"\x19default_execution_timeout\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x17defaultExecutionTimeout\x12U\n" +
 	"\x19maximum_execution_timeout\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\x17maximumExecutionTimeout\x12\x7f\n" +
-	"\x0ffeedback_driven\x18\x03 \x01(\v2V.buildbarn.configuration.scheduler.InitialSizeClassFeedbackDrivenAnalyzerConfigurationR\x0efeedbackDriven\"\xba\x02\n" +
+	"\x0ffeedback_driven\x18\x03 \x01(\v2V.buildbarn.configuration.scheduler.InitialSizeClassFeedbackDrivenAnalyzerConfigurationR\x0efeedbackDriven\x12y\n" +
+	"\rmemory_driven\x18\x04 \x01(\v2T.buildbarn.configuration.scheduler.InitialSizeClassMemoryDrivenAnalyzerConfigurationR\fmemoryDriven\"\xb3\x04\n" +
+	"1InitialSizeClassMemoryDrivenAnalyzerConfiguration\x12\xb8\x01\n" +
+	"\x1esize_class_memory_budget_bytes\x18\x01 \x03(\v2t.buildbarn.configuration.scheduler.InitialSizeClassMemoryDrivenAnalyzerConfiguration.SizeClassMemoryBudgetBytesEntryR\x1asizeClassMemoryBudgetBytes\x12?\n" +
+	"\x1cresident_set_size_multiplier\x18\x02 \x01(\x01R\x19residentSetSizeMultiplier\x12!\n" +
+	"\fhistory_size\x18\x03 \x01(\x05R\vhistorySize\x12O\n" +
+	"\x16failure_cache_duration\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\x14failureCacheDuration\x12?\n" +
+	"\x1cminimum_escalation_exit_code\x18\x05 \x01(\x05R\x19minimumEscalationExitCode\x1aM\n" +
+	"\x1fSizeClassMemoryBudgetBytesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x03R\x05value:\x028\x01\"\xba\x02\n" +
 	"3InitialSizeClassFeedbackDrivenAnalyzerConfiguration\x12O\n" +
 	"\x16failure_cache_duration\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x14failureCacheDuration\x12!\n" +
 	"\fhistory_size\x18\x06 \x01(\x05R\vhistorySize\x12w\n" +
@@ -787,7 +881,7 @@ func file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_sched
 	return file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_rawDescData
 }
 
-var file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_goTypes = []any{
 	(*ActionRouterConfiguration)(nil),                               // 0: buildbarn.configuration.scheduler.ActionRouterConfiguration
 	(*SimpleActionRouterConfiguration)(nil),                         // 1: buildbarn.configuration.scheduler.SimpleActionRouterConfiguration
@@ -796,13 +890,15 @@ var file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_schedu
 	(*PlatformKeyExtractorConfiguration)(nil),                       // 4: buildbarn.configuration.scheduler.PlatformKeyExtractorConfiguration
 	(*InvocationKeyExtractorConfiguration)(nil),                     // 5: buildbarn.configuration.scheduler.InvocationKeyExtractorConfiguration
 	(*InitialSizeClassAnalyzerConfiguration)(nil),                   // 6: buildbarn.configuration.scheduler.InitialSizeClassAnalyzerConfiguration
-	(*InitialSizeClassFeedbackDrivenAnalyzerConfiguration)(nil),     // 7: buildbarn.configuration.scheduler.InitialSizeClassFeedbackDrivenAnalyzerConfiguration
-	(*InitialSizeClassPageRankStrategyCalculatorConfiguration)(nil), // 8: buildbarn.configuration.scheduler.InitialSizeClassPageRankStrategyCalculatorConfiguration
-	(*DemultiplexingActionRouterConfiguration_Backend)(nil),         // 9: buildbarn.configuration.scheduler.DemultiplexingActionRouterConfiguration.Backend
-	(*grpc.ClientConfiguration)(nil),                                // 10: buildbarn.configuration.grpc.ClientConfiguration
-	(*emptypb.Empty)(nil),                                           // 11: google.protobuf.Empty
-	(*v2.Platform)(nil),                                             // 12: build.bazel.remote.execution.v2.Platform
-	(*durationpb.Duration)(nil),                                     // 13: google.protobuf.Duration
+	(*InitialSizeClassMemoryDrivenAnalyzerConfiguration)(nil),       // 7: buildbarn.configuration.scheduler.InitialSizeClassMemoryDrivenAnalyzerConfiguration
+	(*InitialSizeClassFeedbackDrivenAnalyzerConfiguration)(nil),     // 8: buildbarn.configuration.scheduler.InitialSizeClassFeedbackDrivenAnalyzerConfiguration
+	(*InitialSizeClassPageRankStrategyCalculatorConfiguration)(nil), // 9: buildbarn.configuration.scheduler.InitialSizeClassPageRankStrategyCalculatorConfiguration
+	(*DemultiplexingActionRouterConfiguration_Backend)(nil),         // 10: buildbarn.configuration.scheduler.DemultiplexingActionRouterConfiguration.Backend
+	nil,                              // 11: buildbarn.configuration.scheduler.InitialSizeClassMemoryDrivenAnalyzerConfiguration.SizeClassMemoryBudgetBytesEntry
+	(*grpc.ClientConfiguration)(nil), // 12: buildbarn.configuration.grpc.ClientConfiguration
+	(*emptypb.Empty)(nil),            // 13: google.protobuf.Empty
+	(*v2.Platform)(nil),              // 14: build.bazel.remote.execution.v2.Platform
+	(*durationpb.Duration)(nil),      // 15: google.protobuf.Duration
 }
 var file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_depIdxs = []int32{
 	1,  // 0: buildbarn.configuration.scheduler.ActionRouterConfiguration.simple:type_name -> buildbarn.configuration.scheduler.SimpleActionRouterConfiguration
@@ -812,28 +908,31 @@ var file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_schedu
 	5,  // 4: buildbarn.configuration.scheduler.SimpleActionRouterConfiguration.invocation_key_extractors:type_name -> buildbarn.configuration.scheduler.InvocationKeyExtractorConfiguration
 	6,  // 5: buildbarn.configuration.scheduler.SimpleActionRouterConfiguration.initial_size_class_analyzer:type_name -> buildbarn.configuration.scheduler.InitialSizeClassAnalyzerConfiguration
 	4,  // 6: buildbarn.configuration.scheduler.DemultiplexingActionRouterConfiguration.platform_key_extractor:type_name -> buildbarn.configuration.scheduler.PlatformKeyExtractorConfiguration
-	9,  // 7: buildbarn.configuration.scheduler.DemultiplexingActionRouterConfiguration.backends:type_name -> buildbarn.configuration.scheduler.DemultiplexingActionRouterConfiguration.Backend
+	10, // 7: buildbarn.configuration.scheduler.DemultiplexingActionRouterConfiguration.backends:type_name -> buildbarn.configuration.scheduler.DemultiplexingActionRouterConfiguration.Backend
 	0,  // 8: buildbarn.configuration.scheduler.DemultiplexingActionRouterConfiguration.default_action_router:type_name -> buildbarn.configuration.scheduler.ActionRouterConfiguration
-	10, // 9: buildbarn.configuration.scheduler.RemoteActionRouterConfiguration.grpc_client:type_name -> buildbarn.configuration.grpc.ClientConfiguration
+	12, // 9: buildbarn.configuration.scheduler.RemoteActionRouterConfiguration.grpc_client:type_name -> buildbarn.configuration.grpc.ClientConfiguration
 	6,  // 10: buildbarn.configuration.scheduler.RemoteActionRouterConfiguration.initial_size_class_analyzer:type_name -> buildbarn.configuration.scheduler.InitialSizeClassAnalyzerConfiguration
-	11, // 11: buildbarn.configuration.scheduler.PlatformKeyExtractorConfiguration.action:type_name -> google.protobuf.Empty
-	12, // 12: buildbarn.configuration.scheduler.PlatformKeyExtractorConfiguration.static:type_name -> build.bazel.remote.execution.v2.Platform
-	11, // 13: buildbarn.configuration.scheduler.InvocationKeyExtractorConfiguration.tool_invocation_id:type_name -> google.protobuf.Empty
-	11, // 14: buildbarn.configuration.scheduler.InvocationKeyExtractorConfiguration.correlated_invocations_id:type_name -> google.protobuf.Empty
-	11, // 15: buildbarn.configuration.scheduler.InvocationKeyExtractorConfiguration.authentication_metadata:type_name -> google.protobuf.Empty
-	13, // 16: buildbarn.configuration.scheduler.InitialSizeClassAnalyzerConfiguration.default_execution_timeout:type_name -> google.protobuf.Duration
-	13, // 17: buildbarn.configuration.scheduler.InitialSizeClassAnalyzerConfiguration.maximum_execution_timeout:type_name -> google.protobuf.Duration
-	7,  // 18: buildbarn.configuration.scheduler.InitialSizeClassAnalyzerConfiguration.feedback_driven:type_name -> buildbarn.configuration.scheduler.InitialSizeClassFeedbackDrivenAnalyzerConfiguration
-	13, // 19: buildbarn.configuration.scheduler.InitialSizeClassFeedbackDrivenAnalyzerConfiguration.failure_cache_duration:type_name -> google.protobuf.Duration
-	8,  // 20: buildbarn.configuration.scheduler.InitialSizeClassFeedbackDrivenAnalyzerConfiguration.page_rank:type_name -> buildbarn.configuration.scheduler.InitialSizeClassPageRankStrategyCalculatorConfiguration
-	13, // 21: buildbarn.configuration.scheduler.InitialSizeClassPageRankStrategyCalculatorConfiguration.minimum_execution_timeout:type_name -> google.protobuf.Duration
-	12, // 22: buildbarn.configuration.scheduler.DemultiplexingActionRouterConfiguration.Backend.platform:type_name -> build.bazel.remote.execution.v2.Platform
-	0,  // 23: buildbarn.configuration.scheduler.DemultiplexingActionRouterConfiguration.Backend.action_router:type_name -> buildbarn.configuration.scheduler.ActionRouterConfiguration
-	24, // [24:24] is the sub-list for method output_type
-	24, // [24:24] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	13, // 11: buildbarn.configuration.scheduler.PlatformKeyExtractorConfiguration.action:type_name -> google.protobuf.Empty
+	14, // 12: buildbarn.configuration.scheduler.PlatformKeyExtractorConfiguration.static:type_name -> build.bazel.remote.execution.v2.Platform
+	13, // 13: buildbarn.configuration.scheduler.InvocationKeyExtractorConfiguration.tool_invocation_id:type_name -> google.protobuf.Empty
+	13, // 14: buildbarn.configuration.scheduler.InvocationKeyExtractorConfiguration.correlated_invocations_id:type_name -> google.protobuf.Empty
+	13, // 15: buildbarn.configuration.scheduler.InvocationKeyExtractorConfiguration.authentication_metadata:type_name -> google.protobuf.Empty
+	15, // 16: buildbarn.configuration.scheduler.InitialSizeClassAnalyzerConfiguration.default_execution_timeout:type_name -> google.protobuf.Duration
+	15, // 17: buildbarn.configuration.scheduler.InitialSizeClassAnalyzerConfiguration.maximum_execution_timeout:type_name -> google.protobuf.Duration
+	8,  // 18: buildbarn.configuration.scheduler.InitialSizeClassAnalyzerConfiguration.feedback_driven:type_name -> buildbarn.configuration.scheduler.InitialSizeClassFeedbackDrivenAnalyzerConfiguration
+	7,  // 19: buildbarn.configuration.scheduler.InitialSizeClassAnalyzerConfiguration.memory_driven:type_name -> buildbarn.configuration.scheduler.InitialSizeClassMemoryDrivenAnalyzerConfiguration
+	11, // 20: buildbarn.configuration.scheduler.InitialSizeClassMemoryDrivenAnalyzerConfiguration.size_class_memory_budget_bytes:type_name -> buildbarn.configuration.scheduler.InitialSizeClassMemoryDrivenAnalyzerConfiguration.SizeClassMemoryBudgetBytesEntry
+	15, // 21: buildbarn.configuration.scheduler.InitialSizeClassMemoryDrivenAnalyzerConfiguration.failure_cache_duration:type_name -> google.protobuf.Duration
+	15, // 22: buildbarn.configuration.scheduler.InitialSizeClassFeedbackDrivenAnalyzerConfiguration.failure_cache_duration:type_name -> google.protobuf.Duration
+	9,  // 23: buildbarn.configuration.scheduler.InitialSizeClassFeedbackDrivenAnalyzerConfiguration.page_rank:type_name -> buildbarn.configuration.scheduler.InitialSizeClassPageRankStrategyCalculatorConfiguration
+	15, // 24: buildbarn.configuration.scheduler.InitialSizeClassPageRankStrategyCalculatorConfiguration.minimum_execution_timeout:type_name -> google.protobuf.Duration
+	14, // 25: buildbarn.configuration.scheduler.DemultiplexingActionRouterConfiguration.Backend.platform:type_name -> build.bazel.remote.execution.v2.Platform
+	0,  // 26: buildbarn.configuration.scheduler.DemultiplexingActionRouterConfiguration.Backend.action_router:type_name -> buildbarn.configuration.scheduler.ActionRouterConfiguration
+	27, // [27:27] is the sub-list for method output_type
+	27, // [27:27] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() {
@@ -863,7 +962,7 @@ func file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_sched
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_rawDesc), len(file_github_com_buildbarn_bb_remote_execution_pkg_proto_configuration_scheduler_scheduler_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

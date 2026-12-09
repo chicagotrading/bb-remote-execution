@@ -55,7 +55,7 @@ func (fallbackSelector) Abandoned() {}
 
 type fallbackLearner struct{}
 
-func (fallbackLearner) Succeeded(duration time.Duration, sizeClasses []uint32) (int, time.Duration, time.Duration, Learner) {
+func (fallbackLearner) Succeeded(duration time.Duration, maximumResidentSetSize int64, sizeClasses []uint32) (int, time.Duration, time.Duration, Learner) {
 	// There is no learning that needs to be performed in the
 	// background.
 	return 0, 0, 0, nil
@@ -68,7 +68,7 @@ type smallerFallbackLearner struct {
 	timeout time.Duration
 }
 
-func (l smallerFallbackLearner) Failed(timedOut bool) (time.Duration, time.Duration, Learner) {
+func (l smallerFallbackLearner) Failed(timedOut bool, exitCode int32) (time.Duration, time.Duration, Learner) {
 	// Action failed on a smaller size class. Retry on the largest
 	// size class.
 	return l.timeout, l.timeout, largestFallbackLearner{}
@@ -78,7 +78,7 @@ type largestFallbackLearner struct {
 	fallbackLearner
 }
 
-func (largestFallbackLearner) Failed(timedOut bool) (time.Duration, time.Duration, Learner) {
+func (largestFallbackLearner) Failed(timedOut bool, exitCode int32) (time.Duration, time.Duration, Learner) {
 	// Action failed on the largest size class.
 	return 0, 0, nil
 }

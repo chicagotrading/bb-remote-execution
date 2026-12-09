@@ -24,8 +24,8 @@ git_override(
 
 git_override(
     module_name = "com_github_buildbarn_bb_storage",
-    commit = "ae61334ea7982155ceb317e286e2a462d875477d",
-    remote = "https://github.com/buildbarn/bb-storage.git",
+    commit = "3bb3c3781ce43b5df236eeee60c26270bb34ac0a",
+    remote = "https://github.com/chicagotrading/bb-storage.git",
 )
 
 git_override(

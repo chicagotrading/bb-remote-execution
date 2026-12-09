@@ -30,6 +30,38 @@ func NewAnalyzerFromConfiguration(configuration *pb.InitialSizeClassAnalyzerConf
 		maximumExecutionTimeout.AsDuration(),
 	)
 
+	if mdConfiguration := configuration.MemoryDriven; mdConfiguration != nil {
+		if configuration.FeedbackDriven != nil {
+			return nil, status.Error(codes.InvalidArgument, "Feedback driven and memory driven analysis are mutually exclusive")
+		}
+		if previousExecutionStatsStore == nil {
+			return nil, status.Error(codes.InvalidArgument, "Memory driven analysis can only be enabled if an Initial Size Class Cache (ISCC) is configured")
+		}
+		failureCacheDuration := mdConfiguration.FailureCacheDuration
+		if err := failureCacheDuration.CheckValid(); err != nil {
+			return nil, util.StatusWrap(err, "Invalid failure cache duration")
+		}
+		if mdConfiguration.HistorySize <= 0 {
+			return nil, status.Error(codes.InvalidArgument, "History size must be positive")
+		}
+		if mdConfiguration.ResidentSetSizeMultiplier <= 0 {
+			return nil, status.Error(codes.InvalidArgument, "Resident set size multiplier must be positive")
+		}
+		if len(mdConfiguration.SizeClassMemoryBudgetBytes) == 0 {
+			return nil, status.Error(codes.InvalidArgument, "No size class memory budgets provided")
+		}
+		return NewMemoryDrivenAnalyzer(
+			previousExecutionStatsStore,
+			clock.SystemClock,
+			actionTimeoutExtractor,
+			mdConfiguration.SizeClassMemoryBudgetBytes,
+			mdConfiguration.ResidentSetSizeMultiplier,
+			int(mdConfiguration.HistorySize),
+			failureCacheDuration.AsDuration(),
+			mdConfiguration.MinimumEscalationExitCode,
+		), nil
+	}
+
 	if fdConfiguration := configuration.FeedbackDriven; fdConfiguration != nil {
 		if previousExecutionStatsStore == nil {
 			return nil, status.Error(codes.InvalidArgument, "Feedback driven analysis can only be enabled if an Initial Size Class Cache (ISCC) is configured")
